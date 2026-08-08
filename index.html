@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Menú digital de Shawarma y Asados Sabor Nocturno">
+  <title>Shawarma y Asados Sabor Nocturno</title>
+  <style>
+    :root{
+      --negro:#0b0b0b;
+      --negro-2:#161616;
+      --naranja:#ed8b24;
+      --naranja-2:#ffad38;
+      --blanco:#fff;
+      --gris:#c8c8c8;
+      --rojo:#a92222;
+      --sombra:0 18px 45px rgba(0,0,0,.28);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--blanco);
+      background:
+        radial-gradient(circle at 10% 5%, rgba(237,139,36,.16), transparent 22%),
+        radial-gradient(circle at 90% 35%, rgba(237,139,36,.12), transparent 25%),
+        var(--negro);
+      min-height:100vh;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.15;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size:28px 28px;
+    }
+
+    .hero{
+      position:relative;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      padding:40px 20px;
+      background:
+        linear-gradient(rgba(0,0,0,.58), rgba(0,0,0,.82)),
+        url("assets/fondo1.jpeg") center/cover no-repeat;
+    }
+
+    .hero::after{
+      content:"";
+      position:absolute;
+      width:500px;
+      height:500px;
+      border:2px solid rgba(255,255,255,.18);
+      border-radius:50%;
+      right:-220px;
+      top:-220px;
+      box-shadow:0 0 0 70px rgba(237,139,36,.10);
+    }
+
+    .hero-content{
+      position:relative;
+      z-index:2;
+      width:min(1050px,100%);
+      text-align:center;
+    }
+
+    .logo{
+      width:min(260px,62vw);
+      aspect-ratio:1;
+      object-fit:cover;
+      border-radius:50%;
+      border:7px solid var(--naranja);
+      box-shadow:0 0 0 7px #111, var(--sombra);
+      background:#fff;
+    }
+
+    .hero h1{
+      margin:26px 0 10px;
+      font-size:clamp(2.2rem,6vw,5.4rem);
+      line-height:.95;
+      font-family:Georgia, "Times New Roman", serif;
+      font-style:italic;
+      letter-spacing:-2px;
+    }
+
+    .hero h1 span{color:var(--naranja-2)}
+    .hero p{
+      margin:0 auto 32px;
+      max-width:720px;
+      color:#eee;
+      font-size:clamp(1rem,2vw,1.25rem);
+      line-height:1.6;
+    }
+
+    .category-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+      margin-top:30px;
+    }
+
+    .category-btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:22px;
+      padding:0;
+      min-height:220px;
+      color:#fff;
+      font-size:1.25rem;
+      font-weight:900;
+      letter-spacing:.5px;
+      cursor:pointer;
+      overflow:hidden;
+      position:relative;
+      box-shadow:var(--sombra);
+      transform:translateY(0);
+      transition:.25s ease;
+      background:#111;
+    }
+
+    .category-btn:hover{
+      transform:translateY(-7px);
+      border-color:var(--naranja);
+    }
+
+    .category-btn::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, transparent 20%, rgba(0,0,0,.85) 100%);
+      z-index:1;
+    }
+
+    .category-btn span{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:18px;
+      z-index:2;
+      display:block;
+      padding:12px 16px;
+      border-radius:999px;
+      background:var(--naranja);
+      color:#111;
+      text-transform:uppercase;
+    }
+
+.category-btn{
+  appearance:none;
+  border:1px solid rgba(255,255,255,.30);
+  border-radius:22px;
+  padding:0;
+  min-height:220px;
+  color:#fff;
+  font-size:1.25rem;
+  font-weight:900;
+  letter-spacing:.5px;
+  cursor:pointer;
+  overflow:hidden;
+  position:relative;
+  box-shadow:var(--sombra);
+  transform:translateY(0);
+  transition:.25s ease;
+  background:transparent;
+}
+
+.category-btn::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:transparent;
+  z-index:1;
+}
+
+.pescaderia,
+.shawarma,
+.asados{
+  background:transparent;
+}
+
+    main{padding:70px 18px 100px}
+    .menu-section{
+      display:none;
+      width:min(1180px,100%);
+      margin:0 auto;
+      animation:fade .35s ease;
+    }
+    .menu-section.active{display:block}
+
+    @keyframes fade{
+      from{opacity:0;transform:translateY(12px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .section-heading{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:28px;
+      border-bottom:1px solid rgba(255,255,255,.14);
+      padding-bottom:16px;
+    }
+    .section-heading h2{
+      margin:0;
+      font-size:clamp(2rem,5vw,4rem);
+      font-style:italic;
+      font-family:Georgia, "Times New Roman", serif;
+    }
+    .section-heading h2 span{color:var(--naranja)}
+    .section-heading p{margin:0;color:var(--gris)}
+
+    .back-btn{
+      border:0;
+      background:var(--naranja);
+      color:#111;
+      font-weight:900;
+      border-radius:999px;
+      padding:12px 20px;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+
+    .menu-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+
+    .menu-card{
+      position:relative;
+      background:
+        linear-gradient(135deg,rgba(255,255,255,.04),transparent 35%),
+        var(--negro-2);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:18px;
+      padding:19px 20px;
+      box-shadow:0 10px 28px rgba(0,0,0,.24);
+      overflow:hidden;
+    }
+
+    .menu-card::before{
+      content:"";
+      position:absolute;
+      width:7px;
+      inset:0 auto 0 0;
+      background:linear-gradient(var(--naranja-2),var(--naranja));
+    }
+
+    .menu-card h3{
+      margin:0 0 7px 6px;
+      font-size:1.18rem;
+      font-style:italic;
+    }
+    .menu-card p{
+      margin:0 0 0 6px;
+      color:#cfcfcf;
+      line-height:1.45;
+      font-size:.94rem;
+    }
+
+    .subheading{
+      grid-column:1/-1;
+      margin:22px 0 0;
+      padding:11px 18px;
+      border-radius:12px;
+      background:linear-gradient(90deg,var(--naranja),transparent);
+      color:#111;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+    }
+
+    .empty-state{
+      padding:55px 25px;
+      text-align:center;
+      border:1px dashed rgba(255,255,255,.22);
+      border-radius:22px;
+      background:rgba(255,255,255,.035);
+    }
+    .empty-state h3{font-size:2rem;margin:0 0 10px;color:var(--naranja)}
+    .empty-state p{color:#ccc;max-width:600px;margin:0 auto;line-height:1.55}
+
+    footer{
+      text-align:center;
+      padding:28px 15px;
+      color:#aaa;
+      border-top:1px solid rgba(255,255,255,.08);
+      background:#070707;
+    }
+
+    @media(max-width:800px){
+      .category-grid,.menu-grid{grid-template-columns:1fr}
+      .category-btn{min-height:180px}
+      .section-heading{align-items:flex-start;flex-direction:column}
+      .hero{min-height:auto;padding-top:45px;padding-bottom:70px}
+    }
+  
+    /* SOLO PARA LAS IMÁGENES PNG TRANSPARENTES DE LOS 3 APARTADOS */
+    .category-btn{
+      background: transparent !important;
+    }
+
+    .category-btn::before{
+      display:none !important;
+    }
+
+    .category-btn img{
+      width:100%;
+      height:180px;
+      object-fit:contain;
+      display:block;
+      background:transparent;
+      position:relative;
+      z-index:2;
+      filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      transition:.25s ease;
+    }
+
+    .category-btn:hover img{
+      transform:scale(1.05);
+    }
+
+    .pescaderia,
+    .shawarma,
+    .asados{
+      background:transparent !important;
+    }
+
+  
+    /* ESPACIO PARA PRECIOS EN CADA PLATO */
+    .price{
+      margin:14px 0 0 6px;
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:var(--naranja);
+      color:#111;
+      font-size:1rem;
+      font-weight:900;
+      letter-spacing:.3px;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="hero" id="inicio">
+    <div class="hero-content">
+      <img class="logo" src="assets/logo_shawarma.png" alt="Logo de Shawarma y Asados Sabor Nocturno">
+      <h1>Menú <span>Sabor Nocturno</span></h1>
+      <p>Disfruta de la mejor comida</p>
+
+      <div class="category-grid">
+        <button class="category-btn pescaderia" data-target="pescaderia">
+          <img src="assets/pescado.png" alt="Pescadería">
+          <span>Pescadería</span>
+        </button>
+
+        <button class="category-btn shawarma" data-target="shawarma">
+          <img src="assets/shawarma.png" alt="Shawarma">
+          <span>Shawarma</span>
+        </button>
+
+        <button class="category-btn asados" data-target="asados">
+          <img src="assets/asado.png" alt="Asados">
+          <span>Asados</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="menu">
+
+    <section class="menu-section" id="pescaderia">
+      <div class="section-heading">
+        <div>
+          <h2><span>Pescadería</span></h2>
+          <p>Este menú esta disponible hasta las 3 de la tarde.</p>
+        </div>
+        <button class="back-btn" onclick="volverInicio()">Volver al inicio</button>
+      </div>
+
+      <div class="menu-grid">
+        <article class="menu-card"><h3>Sancocho de bagre</h3><p>Caldo tradicional preparado con bagre, yuca, verde y aliños de la casa.</p><div class="price">Precio: $4.50</div>
+        </article>
+        <article class="menu-card"><h3>Guatita</h3><p>Preparada con maní, papa, arroz y ensalada.</p><div class="price">Precio: $3.50</div>
+        </article>
+        <article class="menu-card"><h3>1/2 Guatita</h3><p>Porción pequeña de guatita, ideal para niños.</p><div class="price">Precio: $3.00</div>
+        </article>
+        <article class="menu-card"><h3>Mixta</h3><p>Plato completo de guatita con presa de pescado servida con arroz.</p><div class="price">Precio: $4.50</div>
+        </article>
+        <article class="menu-card"><h3>1/2 Mixta</h3><p>Media porción del plato mixta con los acompañantes.</p><div class="price">Precio: $4.00</div>
+        </article>
+        <article class="menu-card"><h3>Americana</h3><p>Plato completo de guatita con carne de res en estofado servida con arroz.</p><div class="price">Precio: $4.50</div>
+        </article>
+        <article class="menu-card"><h3>1/2 Americana</h3><p>Media porción del plato americana con los acompañantes.</p><div class="price">Precio: $4.00</div>
+        </article>
+        <article class="menu-card"><h3>Mixta con Pollo</h3><p>Plato completo de pollo y guatita acompañada con arroz y ensalada.</p><div class="price">Precio: $4.50</div>
+        </article>
+        <article class="menu-card"><h3>Encebollado</h3><p>Sopa típica con pescado, yuca, cebolla curtida y su porción de chifle o arroz.</p><div class="price">Precio: $3.50</div>
+        </article>
+        <article class="menu-card"><h3>1/2 Encebollado</h3><p>Media porción de encebollado con el mismo sabor tradicional.</p><div class="price">Precio: $3.00</div>
+        </article>
+        <article class="menu-card"><h3>Bandera</h3><p>Plato con guatita, arroz y ceviche de camarón.</p><div class="price">Precio: $5.00</div>
+        </article>
+        <article class="menu-card"><h3>1/2 Bandera</h3><p>Medio plato con guatita, arroz y ceviche de camarón.</p><div class="price">Precio: $4.50</div>
+        </article>
+      </div>
+    </section>
+
+<section class="menu-section" id="shawarma">
+      <div class="section-heading">
+        <div>
+          <h2>Menú <span>Shawarma</span></h2>
+          <p>Menú Shawarma</p>
+        </div>
+        <button class="back-btn" onclick="volverInicio()">Volver al inicio</button>
+      </div>
+
+      <div class="menu-grid">
+        <article class="menu-card">
+          <h3>Shawarma Taco</h3>
+          <p>Tortilla, lechuga, salsa guacamole, tomate y adicionales de papas fritas o patacones.</p>
+        <div class="price">Precio: $3.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Shawarma Completo</h3>
+          <p>Arroz, menestra, papa o patacón, ensalada, jamón, huevo, salame y choclo.</p>
+        <div class="price">Precio: $5.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Shawarma Picadita</h3>
+          <p>Papa frita, patacón, ensalada, huevo, salame, choclo, chorizo asado y patacón.</p>
+        <div class="price">Precio: $5.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Shawarma Salchipapa</h3>
+          <p>Salchicha, shawarma, papa frita y ensalada.</p>
+        <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Hamburguesa Mixta</h3>
+          <p>Carne shawarma, huevo, jamón, carne de res, lechuga y tomate.</p>
+        <div class="price">Precio: $4.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Hot Dog</h3>
+          <p>Carne shawarma, salsa agria, lechuga y salame.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="menu-section" id="asados">
+      <div class="section-heading">
+        <div>
+          <h2><span>Asados</span> y parrilladas</h2>
+          <p>Opciones de cerdo, pollo, res, pinchos y porciones.</p>
+        </div>
+        <button class="back-btn" onclick="volverInicio()">Volver al inicio</button>
+      </div>
+
+      <div class="menu-grid">
+        <div class="subheading">Asado de cerdo</div>
+
+        <article class="menu-card">
+          <h3>Costilla entera asada</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, chorizo paisa y patacón.</p>
+        <div class="price">Precio: $8.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Media costilla asada</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, chorizo paisa y patacón.</p>
+        <div class="price">Precio: $6.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Chuleta asada</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, chorizo paisa y patacón.</p>
+        <div class="price">Precio: $5.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Chuleta ahumada</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, medio chorizo paisa y patacón.</p>
+        <div class="price">Precio: $5.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Costilla BBQ</h3>
+          <p>Papa, patacones y ensalada.</p>
+        <div class="price">Precio: $9.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>1/2 Costilla BBQ</h3>
+          <p>Papa, patacones y ensalada.</p>
+        <div class="price">Precio: $7.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cecina</h3>
+          <p>Cecina, cerdo, yuca, menestra y ensalada.</p>
+        <div class="price">Precio: $6.00</div>
+        </article>
+
+        <div class="subheading">Pinchos y pollo asado</div>
+
+        <article class="menu-card">
+          <h3>Pincho mixto</h3>
+          <p>Pechuga de pollo, chorizo paisa, arroz, menestra, papa frita o cocida, ensalada, patacón y choclo.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pincho de cerdo</h3>
+          <p>Chorizo paisa, arroz, menestra, papa frita o cocida, ensalada, patacón y choclo.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pincho mixto solo</h3>
+          <p>Papa frita o cocida, ensalada, choclo y patacones.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pierna o entrepierna de pollo asado</h3>
+          <p>Arroz, menestra, papa frita o cocida.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pierna sola o entrepierna</h3>
+          <p>Papa frita o cocida, ensalada, patacones y choclo.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pincho mixto de res</h3>
+          <p>Res, chorizo, patacones, papa frita, ensalada y choclo.</p>
+        <div class="price">Precio: $3.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Alita completa</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, patacón y choclo.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Alita de pollo sola</h3>
+          <p>Papa frita o cocida, ensalada y patacones.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pechuga de pollo completa</h3>
+          <p>Arroz, menestra, papa frita o cocida, ensalada, patacones y choclo.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pechuga de pollo sola</h3>
+          <p>Papa frita o cocida, patacones, ensalada y choclo.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Alitas picantes</h3>
+          <p>Papa, patacones y ensalada.</p>
+        <div class="price">Precio: $5.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Alitas BBQ</h3>
+          <p>Papa, patacones y ensalada.</p>
+        <div class="price">Precio: $5.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Alitas en salsa de maracuyá</h3>
+          <p>Alitas bañadas en salsa de maracuyá.</p>
+        <div class="price">Precio: $5.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Filete de pollo asado</h3>
+          <p>Arroz, menestra, papa, patacones, ensalada y choclo.</p>
+        <div class="price">Precio: $4.00</div>
+        </article>
+        
+        <article class="menu-card">
+          <h3>Carne de res asada</h3>
+          <p>Arroz, menestra, papa, patacones, ensalada y choclo.</p>
+        <div class="price">Precio: $4.75</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>1/2 Carne de res asada</h3>
+          <p>Arroz, menestra, papa, patacones, ensalada y choclo.</p>
+        <div class="price">Precio: $3.75</div>
+        </article>
+
+        <div class="subheading">Parrilladas</div>
+
+        <article class="menu-card">
+          <h3>Parrillada Junior</h3>
+          <p>Chuleta, pollo, chorizo, ensalada, papa, patacones, costilla, arroz y menestra.</p>
+        <div class="price">Precio: $15.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Media parrillada familiar</h3>
+          <p>Chuleta, pollo, costilla, res, chorizo, papa, patacón, ensalada, arroz y menestra.</p>
+        <div class="price">Precio: $20.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Parrillada completa familiar</h3>
+          <p>Chuleta, pollo, costilla, chorizo, res, papa, patacón, ensalada, arroz y menestra.</p>
+        <div class="price">Precio: $30.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pollo entero</h3>
+          <p>Pollo entero asado.</p>
+        <div class="price">Precio: $16.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Medio pollo</h3>
+          <p>1/2 Pollo asado.</p>
+        <div class="price">Precio: $8.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cuarto de pollo</h3>
+          <p>Presentación de pollo asado.</p>
+        <div class="price">Precio: $4.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Octavo de pollo</h3>
+          <p>Presentación de pollo asado.</p>
+        <div class="price">Precio: $3.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Papipollo</h3>
+          <p>Pollo acompañado de papas.</p>
+        <div class="price">Precio: $2.50</div>
+        </article>
+
+        <div class="subheading">Porciones y bebidas</div>
+
+        <article class="menu-card">
+          <h3>Papa</h3>
+        <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Arroz</h3>
+          <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cárnicos</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Chorizo Unidad</h3>
+          <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Maduros</h3>
+          <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Choclo</h3>
+          <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Menestras</h3>
+          <div class="price">Precio: $1.25</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cerveza</h3>
+          <div class="price">Precio: $2.00</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cerveza club</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cerveza Corona</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Jugo de coco (Jarra)</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Jugo de Maracuya (Jarra)</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Horchata (Jarra)</h3>
+          <div class="price">Precio: $2.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Vaso de jugo</h3>
+          <p>coco, maracuya y horchata</p>
+          <div class="price">Precio: $0.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Michelada de maracuyá</h3>
+          <div class="price">Precio: $3.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Michelada de menta</h3>
+          <div class="price">Precio: $3.50</div>
+        </article>
+
+        <article class="menu-card">
+          <h3>Colas y aguas</h3>
+          <div class="price">Precio: $0.75</div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    By: Anthony Cuenca | Contacto: 0986783940
+  </footer>
+
+  <script>
+    const botones = document.querySelectorAll(".category-btn");
+    const secciones = document.querySelectorAll(".menu-section");
+
+    botones.forEach(boton => {
+      boton.addEventListener("click", () => {
+        const destino = boton.dataset.target;
+        secciones.forEach(sec => sec.classList.remove("active"));
+        document.getElementById(destino).classList.add("active");
+        document.getElementById("menu").scrollIntoView({behavior:"smooth"});
+      });
+    });
+
+    function volverInicio(){
+      secciones.forEach(sec => sec.classList.remove("active"));
+      document.getElementById("inicio").scrollIntoView({behavior:"smooth"});
+    }
+  </script>
+</body>
+</html>
